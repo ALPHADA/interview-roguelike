@@ -6,6 +6,8 @@ AI가 부풀린 이력서로 서류 전형을 통과했다. 면접관의 의심�
 
 ## 플레이
 
+[브라우저에서 바로 플레이하기](https://alphada.github.io/interview-roguelike/)
+
 [최신 릴리스](https://github.com/ALPHADA/interview-roguelike/releases/latest)에서 `interview.html`을 내려받아 PC 브라우저로 연다. 기록은 사용한 브라우저에 저장된다.
 
 | 조작 | 기능 |
