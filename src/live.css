@@ -1,0 +1,467 @@
+.pitch {
+  width: 21em;
+}
+.pitch p {
+  font-size: 0.96em;
+  word-break: keep-all;
+}
+.pitch p b {
+  color: #ffe5b6;
+}
+.pressure {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  gap: 0.6em;
+  font-size: clamp(13px, 1.9vh, 21px);
+  height: 3em;
+  margin-bottom: 1.15vh;
+  font-weight: 700;
+  color: #f4efe7;
+  letter-spacing: -0.025em;
+}
+.pressure button,
+.countdown,
+.tasks > span {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: #1e2632;
+  border: 1px solid #556072;
+  color: #e5ebf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  white-space: nowrap;
+}
+.pressure button:disabled,
+.tasks > span {
+  opacity: 1;
+  background: #121720;
+  color: #bac6d9;
+  border-color: #353e4b;
+}
+.pressure .job:not(:disabled),
+.pressure .verify {
+  color: #b9e7ff;
+  background: #193552;
+  border-color: #4ba9df;
+}
+.pressure button:enabled:hover {
+  filter: brightness(1.4);
+}
+.countdown {
+  position: relative;
+  overflow: hidden;
+  color: #ffda97;
+  background: #31271c;
+  border-color: #907345;
+  font-variant-numeric: tabular-nums;
+}
+.countdown i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: currentColor;
+}
+.countdown svg {
+  margin-right: 0.35em;
+}
+.countdown.talk {
+  color: #d8caff;
+  background: #251d38;
+  border-color: #7966ac;
+}
+.pressure .alarm:not(:disabled),
+.countdown.last {
+  color: #ffe5da;
+  background: #82271f;
+  border-color: #fc705a;
+  animation: warning 0.54s ease-in-out infinite alternate;
+}
+@keyframes warning {
+  to {
+    box-shadow: inset 0 0 18px #fd4a3466;
+  }
+}
+.tasks {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  gap: 0.26em;
+  justify-content: end;
+}
+.pressure .safe {
+  background: #0f443b;
+  color: #94ffce;
+  border-color: #56c396;
+}
+.pressure .alter:not(.safe) {
+  color: #ffa696;
+  border-color: #954d41;
+  background: #36211f;
+}
+.interview {
+  bottom: calc(var(--foot) + 2.4%);
+}
+.interview h1 {
+  margin: 1vh -5% 2vh;
+  font-size: min(2.25vw, 3.5vh);
+}
+.answers {
+  gap: 1.05vh;
+}
+.answers button {
+  height: 7vh;
+}
+.response {
+  height: 23.1vh;
+}
+.response .next {
+  position: relative;
+  overflow: hidden;
+}
+.next:enabled:after {
+  position: absolute;
+  content: "";
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: #915e13;
+  animation: next 2.7s linear forwards;
+  transform-origin: left;
+}
+@keyframes next {
+  to {
+    transform: scaleX(0);
+  }
+}
+.cut {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  width: 100%;
+  height: 100%;
+  background: #080a10;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.cut img {
+  width: min(100vw, 191vh);
+  height: auto;
+  max-height: 80vh;
+  object-fit: contain;
+  animation: reveal 0.28s ease-out both;
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(49% 0%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.cut b {
+  position: absolute;
+  bottom: 10%;
+  transform: skew(-12deg) rotate(-4deg);
+  font-size: min(9vw, 12vh);
+  color: #ffcc62;
+  text-shadow:
+    4px 6px 0 #1e1319,
+    -3px -3px 0 #1e1319,
+    0 0 14px #14121b;
+  font-weight: 950;
+  animation: bang 0.38s 0.19s both;
+}
+@keyframes bang {
+  from {
+    opacity: 0;
+    transform: scale(2);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-7deg);
+  }
+}
+.cut small {
+  position: absolute;
+  bottom: 3%;
+  color: #c2c9d1;
+}
+.effects {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.effects i {
+  position: absolute;
+  top: -20%;
+  width: 1vw;
+  height: 4vh;
+  background: #fff7d7;
+  animation: rain linear infinite;
+}
+@keyframes rain {
+  to {
+    transform: translate(6vw, 140vh) rotate(560deg);
+  }
+}
+.film1 i {
+  width: 6px;
+  height: 19vh;
+}
+.film0 i {
+  height: 4px;
+  width: 22vw;
+  top: 25%;
+  animation: streak 0.35s linear infinite;
+}
+.film0 i:nth-child(odd) {
+  top: 70%;
+}
+.film0 i:nth-child(3n) {
+  top: 85%;
+}
+@keyframes streak {
+  from {
+    transform: translateX(-120vw);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+.film2 i {
+  display: none;
+}
+.film2 .effects {
+  animation: siren 0.95s infinite alternate;
+  box-shadow: inset 0 0 16vw #fc351cab;
+}
+@keyframes siren {
+  to {
+    box-shadow: inset 0 0 16vw #226affaa;
+  }
+}
+.film4 i:nth-child(odd),
+.film3 i:nth-child(odd) {
+  background: #ffbe3e;
+}
+.film4 i:nth-child(3n),
+.film3 i:nth-child(3n) {
+  background: #fd706c;
+}
+@media (max-aspect-ratio: 3/2) {
+  .interview {
+    width: min(90vw, 106vh);
+  }
+  .interview h1 {
+    margin-inline: 0;
+    font-size: clamp(18px, 2.75vw, 28px);
+  }
+}
+@media (max-width: 760px) {
+  .pressure {
+    font-size: clamp(10px, 2.85vw, 13px);
+    gap: 0.32em;
+    height: 3.45em;
+    margin-bottom: 1vh;
+    grid-template-columns: 1fr 0.95fr 1.15fr;
+  }
+  .pressure button,
+  .tasks > span,
+  .countdown {
+    white-space: normal;
+    padding: 0 0.2em;
+    word-break: keep-all;
+    gap: 0.15em;
+  }
+  .pressure svg,
+  .pressure kbd {
+    display: none;
+  }
+  .pitch {
+    width: 92%;
+  }
+  .pitch p {
+    max-width: 320px;
+    margin: auto;
+    font-size: 12px;
+  }
+  .interview h1 {
+    font-size: clamp(16px, 4vw, 20px);
+    margin: 0.8vh 0 1.4vh;
+  }
+  .answers button {
+    height: 6.6vh;
+    min-height: 39px;
+  }
+  .response {
+    height: 22vh;
+  }
+  .pressure .job {
+    overflow: hidden;
+  }
+}
+@media (max-height: 610px) {
+  .pressure {
+    height: 2.7em;
+    font-size: 11px;
+  }
+  .interview h1 {
+    font-size: 17px;
+  }
+  .response {
+    height: 128px;
+  }
+  .answers button {
+    font-size: 14px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .pitch {
+    width: 21em;
+  }
+  .pitch p {
+    font-size: 1em;
+  }
+  .pressure {
+    height: 25px;
+    font-size: 10px;
+  }
+  .interview {
+    bottom: calc(var(--foot) + 3px);
+    width: 76%;
+  }
+  .interview h1 {
+    font-size: 14px;
+    margin: 3px -7% 5px;
+  }
+  .answers button {
+    min-height: 0;
+    height: 7vh;
+    font-size: 12px;
+  }
+  .response {
+    height: 22vh;
+  }
+  .scene:not(.cover .scene) {
+    bottom: 48%;
+  }
+}
+.shred,
+.quit,
+.promotion {
+  position: absolute;
+  left: 12%;
+  top: 31%;
+  width: min(28vw, 42vh);
+  font-size: min(3.1vw, 4.8vh);
+  font-weight: 900;
+}
+.shred div,
+.quit,
+.promotion {
+  background: #fff8d9;
+  color: #1c2034;
+  padding: 1em 0.25em;
+  box-shadow: 0 8px 20px #0008;
+  border: 3px solid #191928;
+}
+.shred div {
+  animation: feed 1.15s 0.18s linear both;
+}
+@keyframes feed {
+  from {
+    transform: translateY(-25%);
+    clip-path: inset(0);
+  }
+  to {
+    transform: translateY(103%);
+    clip-path: inset(0 0 100%);
+  }
+}
+.shred strong {
+  position: relative;
+  display: block;
+  border-radius: 6px;
+  background: #17202b;
+  color: #e74b47;
+  border: 3px solid #455262;
+}
+.shred span {
+  position: absolute;
+  top: 100%;
+  background: #fffae8;
+  width: 6%;
+  height: 15vh;
+  animation: strip 1.65s ease-in both;
+  transform-origin: top;
+}
+@keyframes strip {
+  0%,
+  26% {
+    transform: scaleY(0);
+  }
+  70% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: translateY(50vh) rotate(12deg);
+  }
+}
+.quit {
+  animation: toss 1.9s ease-out both;
+}
+@keyframes toss {
+  0% {
+    transform: translate(40vw, 80vh);
+  }
+  60% {
+    transform: translate(0, -19vh) rotate(-22deg);
+  }
+  100% {
+    transform: translate(4vw, 80vh) rotate(35deg);
+  }
+}
+.promotion {
+  animation: bang 0.4s 0.3s both;
+  background: #152339;
+  color: #ffdc94;
+  border: 5px double;
+}
+.excelRule {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--foot) + 3px);
+  background: #193552;
+  color: #c6e1fa;
+  font-size: min(2vh, 16px);
+  padding: 0.3em 0.6em;
+  border-radius: 6px;
+}
+.next:enabled:after {
+  animation-duration: inherit;
+}
+.pressure .job {
+  overflow: hidden;
+}
+.pressure .job span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+@media (max-width: 760px) {
+  .pressure .job span {
+    font-size: 10px;
+    white-space: normal;
+    word-break: break-all;
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+interview.html
+.DS_Store
+.env
+.env.*
+archive/
+artwork/previous/
