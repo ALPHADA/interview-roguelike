@@ -58,7 +58,14 @@ export const endings = [
   ["불합격", "면접관과 눈을 맞추며 서류를 위조했다."],
   ["불합격", "졸업증명서보다 경력이 여덟 살 많았다."],
   ["불합격", "외운 답변이 질문보다 먼저 나왔다."],
+  ["사유 미기재", "면접관이 하품을 했다. 인사팀은 그걸로 충분하다고 했다."],
+  ["전속 집사 합격", "계약서에 발도장을 받았다. 첫 출근은 내일 새벽 네 시."],
 ] as const;
+export const CAT = 8;
+export const YAWN = 44;
+export const HIRED = 45;
+export const isWin = (id: number) => id < 7 || id === HIRED;
+export const catStages = ["서류 심사", "실무 평가", "최종 인사"];
 export const stages = [
   "경력 의혹",
   "꼬리 질문",
@@ -83,12 +90,12 @@ const names = [
 ];
 const roles = ["개발", "조직 관리", "해외 영업"];
 const records = ["매출 480% 성장", "비용 99% 절감", "고객 만족도 100%"];
-export function start(first = false, visited: number[] = []) {
+export function start(first = false, visited: number[] = [], catFirst = false) {
   const all = companies.map((_, i) => i),
     past = visited.length === all.length ? [] : visited;
-  const company = pick(
-    all.filter((i) => !past.includes(i) && i !== visited.at(-1)),
-  );
+  const company = catFirst
+    ? CAT
+    : pick(all.filter((i) => !past.includes(i) && i !== visited.at(-1)));
   const job = first ? 0 : roll(3),
     years = first ? 12 : pick([11, 12, 13, 14]),
     age = first ? 26 : years + 14;
@@ -141,9 +148,11 @@ export function start(first = false, visited: number[] = []) {
     corrected: false,
     english: first || roll(2) === 0,
     route:
-      first || roll(2) === 0
-        ? [0, 1, 2, 7, 3, 4, 5, 6, 8, 9]
-        : [0, 1, 7, 2, 5, 6, 3, 4, 8, 9],
+      company === CAT
+        ? [0, 1, 2]
+        : first || roll(2) === 0
+          ? [0, 1, 2, 7, 3, 4, 5, 6, 8, 9]
+          : [0, 1, 7, 2, 5, 6, 3, 4, 8, 9],
     reference: first ? 0 : pick([1, 2, 0]),
     rival: roll(3),
     signature: pick(["김 부장", "최 실장", "우 과장"]),
@@ -462,7 +471,57 @@ function recall(r: Run) {
     ];
   return witness[r.job * 3 + second];
 }
+export const catFocus = ["상자 안", "굴러가는 펜", "햇볕 드는 자리"];
+function catPrompt(r: Run) {
+  const item = ["종이 상자", "이력서 뭉치", "방석"][r.answers[0]];
+  if (r.step === 0)
+    return scene(
+      "이력서를 읽던 나비 이사가 내 쪽으로 앞발을 내밀었다.",
+      x(
+        "서류를 꺼내고 빈 상자를 드린다.",
+        "상자에 앞발 하나만 넣고 나를 본다.",
+      ),
+      x("이력서를 공처럼 구긴다.", "바스락. 양쪽 귀가 동시에 돌아갔다."),
+      x("제 방석을 양보하겠습니다.", "내 의자와 내 무릎을 번갈아 본다."),
+    );
+  if (r.step === 1)
+    return scene(
+      `나비 이사가 ${item} 쪽으로 턱짓했다. 실무를 보여 달라는 건가?`,
+      x(
+        "회의실 끝까지 힘껏 굴린다.",
+        "고개가 왼쪽에서 오른쪽으로 천천히 돌아간다.",
+      ),
+      x("블라인드를 올리고 창가에 놓는다.", "햇빛에 수염이 반짝인다."),
+      [
+        x(
+          "제가 먼저 상자 안에 들어가는 시범을 보인다.",
+          "인사팀이 조용히 문을 닫아 줬다.",
+        ),
+        x(
+          "다시 펴서 제 경력부터 설명드린다.",
+          "주름진 경력란을 앞발로 꾹 눌렀다.",
+        ),
+        x("방석 밑에 연봉 협상안을 숨긴다.", "협상안 위에 털이 수북이 쌓였다."),
+      ][r.answers[0]],
+    );
+  const ok = r.answers[0] === r.mood && r.answers[1] === [2, 0, 1][r.mood];
+  return scene(
+    ok
+      ? "나비 이사가 눈을 천천히 감았다 뜬다. 마지막으로 하실 말씀은?"
+      : "나비 이사가 입을 벌린다. 마지막으로 하실 말씀은?",
+    x("저는 개처럼 일할 자신이 있습니다.", "하아아암……", 0, false, YAWN),
+    x(
+      "저도 천천히 눈을 감았다 뜹니다.",
+      ok ? "고르르릉… 내 계약서에 앞발을 꾹 찍었다." : "하아아암……",
+      0,
+      false,
+      ok ? HIRED : YAWN,
+    ),
+    x("혹시 제가 지금까지 한 말이 들리셨나요?", "하아아암……", 0, false, YAWN),
+  );
+}
 export function promptFor(r: Run) {
+  if (r.company === CAT) return catPrompt(r);
   const [first, , , contact] = r.answers;
   switch (r.step) {
     case 0:
@@ -887,6 +946,14 @@ export function prop(r: Run, i: number): Choice {
   ][i];
 }
 export function play(r: Run, index: number, action = false) {
+  if (r.company === CAT && action)
+    return {
+      next: r,
+      choice: x(actions[index], "…"),
+      line: "…",
+      delta: 0,
+      end: undefined,
+    };
   const choice = action ? prop(r, index) : promptFor(r).choices[index];
   const doubt = Math.max(0, Math.min(5, r.doubt + choice.risk));
   const next = {

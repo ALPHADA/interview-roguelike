@@ -1,5 +1,6 @@
 // Reproducible play styles. These are input models, not observed players.
-import { start, endings } from "./src/game";
+import { companies } from "./src/data";
+import { isWin, start, endings } from "./src/game";
 import {
   initial,
   interact,
@@ -16,8 +17,8 @@ for (const mode of ["random", "first", "memorized"]) {
     special = 0,
     witness = 0;
   const exits = Array(endings.length).fill(0),
-    success = Array(8).fill(0),
-    attempts = Array(8).fill(0);
+    success = Array(companies.length).fill(0),
+    attempts = Array(companies.length).fill(0);
   for (let i = 0; i < 50000; i++) {
     let r = start(mode === "first");
     let s = initial();
@@ -46,7 +47,7 @@ for (const mode of ["random", "first", "memorized"]) {
       const t = decide(r, s, a);
       if (t.end !== undefined) {
         exits[t.end]++;
-        if (t.end < 7) {
+        if (isWin(t.end)) {
           success[r.company]++;
           if ([3, 4].includes(t.end)) special++;
           else hired++;

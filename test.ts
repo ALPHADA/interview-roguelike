@@ -72,11 +72,11 @@ assert.match(context(run), /급식/);
 assert.match(promptFor(run).q, /영양사/);
 run = start(true);
 const peopleSeen = new Set();
-for (let n = 0; n < 8; n++) {
+for (let n = 0; n < people.length; n++) {
   peopleSeen.add(people[run.person]);
   run = start(false, run.visited);
 }
-assert.equal(peopleSeen.size, 8);
+assert.equal(peopleSeen.size, people.length);
 const seen = new Set<number>();
 for (let n = 0; n < 100000; n++) {
   let r = start();
@@ -95,7 +95,24 @@ for (let n = 0; n < 100000; n++) {
     r = t.next;
   }
 }
-assert.equal(seen.size, 30);
+assert.equal(seen.size, 32);
+for (const mood of [0, 1, 2]) {
+  const cat = { ...start(false, [], true), mood };
+  assert.equal(expired(cat, now(17))?.end, 44);
+  let wins = 0;
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 3; j++)
+      for (let k = 0; k < 3; k++) {
+        const t = decide(
+          decide(decide(cat, now(2), i).next, now(2), j).next,
+          now(2),
+          k,
+        );
+        assert(t.end === 44 || t.end === 45);
+        if (t.end === 45) wins++;
+      }
+  assert.equal(wins, 1);
+}
 console.log("Original endings reachable", seen.size, "Total", endings.length);
 // Exercise live decisions, including missed calls, premature answers and timer expirations.
 const liveEndings = new Set<number>();
@@ -135,5 +152,8 @@ for (const stage of honest.route) {
   } else assert.equal(t.end, undefined);
   honest = t.next;
 }
+const sleepy = expired(at(3), { ...now(2), total: 63 });
+assert.equal(sleepy?.end, 35);
+liveEndings.add(sleepy.end);
 assert.equal(liveEndings.size, endings.length);
 console.log("All live endings covered:", liveEndings.size);

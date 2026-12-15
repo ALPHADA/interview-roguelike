@@ -1,12 +1,14 @@
 # 이력서에 그렇게 쓰셨잖아요
 
-AI가 부풀린 이력서로 서류 전형을 통과했다. 면접관의 의심이 다섯 칸 차기 전에 거짓말을 수습하는 실시간 면접 로그라이크다. 회사별 면접관 8명과 엔딩 44종이 등장한다.
+AI가 부풀린 이력서로 서류 전형을 통과했다. 면접관의 의심이 다섯 칸 차기 전에 거짓말을 수습하는 실시간 면접 로그라이크다. 회사별 면접관 9명과 엔딩 46종이 등장한다.
 
 ![실시간 면접 화면](artwork/rush.png)
 
 ## 플레이
 
 [브라우저에서 바로 플레이하기](https://alphada.github.io/interview-roguelike/)
+
+[나비 이사 면접으로 시작하기](https://alphada.github.io/interview-roguelike/?interviewer=cat)에서 골골물산의 무언 면접을 볼 수 있다. 다시 지원하면 다른 회사가 나온다. 엔딩 도감이나 결과 화면에서 가상 지원자의 면접 후기와 이 브라우저에 저장된 최근 탈락 기록 8건을 읽을 수 있다.
 
 [최신 릴리스](https://github.com/ALPHADA/interview-roguelike/releases/latest)에서 `interview.html`을 내려받아 PC 브라우저로 연다. 기록은 사용한 브라우저에 저장된다.
 

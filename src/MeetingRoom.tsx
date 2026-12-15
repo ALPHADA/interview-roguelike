@@ -6,6 +6,7 @@ import {
   Truck,
   Palette,
   HardHat,
+  Cat,
   Croissant,
 } from "lucide-react";
 import "./room.css";
@@ -19,6 +20,7 @@ const rooms = [
   [Palette, "#dc9780", "#f4d6bd", "#534066"],
   [HardHat, "#bbc1be", "#ac9175", "#364c5b"],
   [Croissant, "#f6c4bf", "#f7cb9b", "#78423d"],
+  [Cat, "#efaa58", "#f9c475", "#573526"],
 ] as const;
 type Props = {
   index: number;

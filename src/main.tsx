@@ -39,6 +39,11 @@ import {
 } from "lucide-react";
 import { companies, people, reasons } from "./data";
 import {
+  CAT,
+  YAWN,
+  catStages,
+  catFocus,
+  isWin,
   start,
   play,
   promptFor,
@@ -69,7 +74,35 @@ const mood = [
   "“연봉은 먼저 일어나는 쪽이 이기죠.”",
 ];
 const old = JSON.parse(localStorage.getItem("interview") || "null");
+const stories = [
+  [
+    "대한상사",
+    "답변을 짧게 하래서",
+    "질문 끝나기 전에 네, 했습니다. 면접도 짧게 끝났어요.",
+  ],
+  [
+    "골골물산",
+    "저보다 이력서가 오래 남았어요",
+    "저는 나가라는데 이력서는 두고 가래요. 이사님이 그 위에서 주무신다고.",
+  ],
+  [
+    "한결물산",
+    "연봉 협상 팁 드립니다",
+    "물 한 모금 마시고 왔더니 200 깎였어요. 목마른 분은 집에서 드세요.",
+  ],
+  [
+    "미래산업",
+    "녹취 다시 들어봤는데요",
+    "제가 들어도 제가 거짓말하고 있더라고요. 근데 그때만큼은 진심이었어요.",
+  ],
+  [
+    "정도전자",
+    "드디어 합격 소리 들었습니다",
+    "옆 지원자한테 하신 잠꼬대였어요. 오늘은 이걸로 버텨 보려고요.",
+  ],
+];
 type Stats = {
+  reviews?: { company: string; answer: string; line: string; id: number }[];
   total: number;
   wins: number;
   ids: number[];
@@ -201,7 +234,13 @@ function Excel({
 type Phase = "intro" | "ask" | "pause" | "reply" | "cut" | "end";
 function Game() {
   const [stats, setStats] = useState(load);
-  const [r, setRun] = useState(() => start(!stats.total));
+  const [r, setRun] = useState(() =>
+    start(
+      !stats.total,
+      [],
+      new URLSearchParams(location.search).get("interviewer") === "cat",
+    ),
+  );
   const [phase, setPhase] = useState<Phase>("intro");
   const [muted, setMuted] = useState(localStorage.getItem("mute") === "yes");
   const [full, setFull] = useState(false);
@@ -225,23 +264,34 @@ function Game() {
     person = people[r.company],
     company = companies[r.company];
   const id = turn?.end,
-    win = id !== undefined && id < 7;
+    win = id !== undefined && isWin(id);
+  const cat = r.company === CAT;
+  const stage = cat ? catStages[r.step] : stages[r.step];
   const portrait = (n: number) => art("person-" + r.company + "-" + n);
-  const face = !turn
-    ? asking && conditions(r, live).reading
-      ? 4
-      : 0
-    : win
-      ? 1
-      : id !== undefined
-        ? 3
-        : turn.delta > 1
-          ? 5
-          : turn.delta > 0
-            ? 2
-            : turn.delta < 0
-              ? 1
-              : 4;
+  const face =
+    cat &&
+    turn &&
+    r.step === 0 &&
+    id === undefined &&
+    turn.next.answers[0] === r.mood
+      ? 2
+      : id === YAWN && !reply
+        ? 5
+        : !turn
+          ? asking && conditions(r, live).reading
+            ? 4
+            : 0
+          : win
+            ? 1
+            : id !== undefined
+              ? 3
+              : turn.delta > 1
+                ? 5
+                : turn.delta > 0
+                  ? 2
+                  : turn.delta < 0
+                    ? 1
+                    : 4;
   const taken = turn?.next.used ?? r.used;
   const guest =
     ((r.step === 7 && r.company !== 1) || r.step === 8) && !intro && !end;
@@ -257,15 +307,16 @@ function Game() {
           : person;
 
   const excel = asking && r.step === 6 && !r.jp;
-  const hint =
-      r.step === 5 && r.english
+  const hint = cat
+      ? "시선 · " + catFocus[r.mood]
+      : r.step === 5 && r.english
         ? (live.muted ? "무음 전환 완료" : "엄마 전화") +
           " · " +
           (live.checked ? "서류 확인 완료" : "졸업증명서 대조")
         : context(r),
     jp = r.step === 6 && r.jp;
   const doubt = turn?.next.doubt ?? r.doubt;
-  const toolsEnabled = asking && !excel;
+  const toolsEnabled = asking && !excel && !cat;
   useEffect(() => {
     for (let i = 0; i < 6; i++) new Image().src = portrait(i);
   }, [r.company]);
@@ -381,6 +432,12 @@ function Game() {
       const sec = Math.floor((decisionTime.current - timer.current) / 1000);
       const isNew = !stats.ids.includes(id);
       const updated = {
+        reviews: win
+          ? stats.reviews
+          : [
+              { company, answer: turn.choice.text, line: turn.line, id },
+              ...(stats.reviews ?? []),
+            ].slice(0, 8),
         total: stats.total + 1,
         wins: stats.wins + Number(win),
         ids: isNew ? [...stats.ids, id] : stats.ids,
@@ -415,6 +472,7 @@ function Game() {
       (name === "resume" && r.step === 7 && r.company === 1)
     )
       return;
+    if (dialog.current) dialog.current.scrollTop = 0;
     setModal(name);
     dialog.current?.showModal();
   }
@@ -598,7 +656,7 @@ function Game() {
         <section className="ending">
           <div className="result">
             <div className="meta">
-              {company}　/　{person} · {stages[r.step]}
+              {company}　/　{person} · {stage}
             </div>
             <h3>{question.q}</h3>
             <p>“{turn.choice.text}”</p>
@@ -611,12 +669,17 @@ function Game() {
             </div>
             <h2>{endings[id][1]}</h2>
             <div className="meta">
-              면접 시간 {clock(seconds)}　·　거짓말 {turn.next.lies}회　·　의심{" "}
-              {doubt}/5
+              면접 시간 {clock(seconds)}
+              {!cat && `　·　거짓말 ${turn.next.lies}회　·　의심 ${doubt}/5`}
             </div>
-            <button className="retry" onClick={retry}>
-              <RotateCcw /> 다시 지원하기
-            </button>
+            <div className="resultButtons">
+              <button className="retry" onClick={retry}>
+                <RotateCcw /> 다시 지원하기
+              </button>
+              <button className="reviewsLink" onClick={() => open("reviews")}>
+                면접 후기 보기
+              </button>
+            </div>
           </div>
         </section>
       ) : (
@@ -676,11 +739,17 @@ function Game() {
                 <div className="response">
                   <div>나　“{turn.choice.text}”</div>
                   <b>
-                    {turn.delta === 0
-                      ? "의심 변화 없음"
-                      : turn.delta > 0
-                        ? "의심 +" + turn.delta
-                        : "의심 " + turn.delta}
+                    {cat
+                      ? id === YAWN
+                        ? "면접관 취침 직전"
+                        : win
+                          ? "골골송 재생 중"
+                          : "판정 보류"
+                      : turn.delta === 0
+                        ? "의심 변화 없음"
+                        : turn.delta > 0
+                          ? "의심 +" + turn.delta
+                          : "의심 " + turn.delta}
                   </b>
                   <button
                     disabled={!reply}
@@ -705,18 +774,25 @@ function Game() {
           <footer>
             <div>
               <span>
-                <Building2 /> {two(position(r) + 1)} / 10　
-                {r.step === 5 && r.english ? "긴급 검증" : stages[r.step]}
+                <Building2 /> {two(position(r) + 1)} / {two(r.route.length)}
+                {"　"}
+                {r.step === 5 && r.english ? "긴급 검증" : stage}
               </span>
-              <div className="meter" title="의심이 5칸이 되면 탈락합니다">
-                <Eye /> 의심{" "}
-                {Array.from({ length: 5 }, (_, i) => (
-                  <i key={i} className={i < doubt ? "lit" : ""} />
-                ))}{" "}
-                <small>{doubt}/5</small>
-              </div>
+              {!cat && (
+                <div className="meter" title="의심이 5칸이 되면 탈락합니다">
+                  <Eye /> 의심{" "}
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <i key={i} className={i < doubt ? "lit" : ""} />
+                  ))}{" "}
+                  <small>{doubt}/5</small>
+                </div>
+              )}
             </div>
-            <div className="tools">{actions.map((_, i) => tool(i))}</div>
+            {cat ? (
+              <span>나비 이사의 시선을 따라가세요.</span>
+            ) : (
+              <div className="tools">{actions.map((_, i) => tool(i))}</div>
+            )}
             <button disabled={excel} onClick={() => open("hint")}>
               <Hand />
               행동 힌트
@@ -739,7 +815,39 @@ function Game() {
           >
             <X />
           </button>
-          {modal === "book" ? (
+          {modal === "reviews" ? (
+            <>
+              <h2>면접 후기</h2>
+              <p>
+                “떨어지면 처음부터 다시 하고.”
+                <br />
+                “취준이 원래 그래.”
+              </p>
+              <h3>다른 지원자들 · 가상 후기</h3>
+              {[...stories]
+                .slice(stats.total % stories.length)
+                .concat(stories.slice(0, stats.total % stories.length))
+                .map(([name, title, body]) => (
+                  <section className="post" key={name}>
+                    <small>{name}</small>
+                    <b>{title}</b>
+                    <p>{body}</p>
+                  </section>
+                ))}
+              <h3>내 탈락 기록 · 이 브라우저에만 저장</h3>
+              {!stats.reviews?.length && <p>아직 기록이 없습니다.</p>}
+              {stats.reviews?.map(({ company, answer, line, id }, i) => (
+                <section className="post" key={i}>
+                  <small>
+                    {company} · No. {two(id + 1)}
+                  </small>
+                  <b>“{answer}”</b>
+                  <p>{line}</p>
+                  {endings[id][1]}
+                </section>
+              ))}
+            </>
+          ) : modal === "book" ? (
             <>
               <h2>
                 엔딩 도감　{stats.ids.length} / {endings.length}
@@ -748,14 +856,17 @@ function Game() {
                 완료 {stats.total}회　성공 {stats.wins}회　최단 탈락{" "}
                 {stats.fast === null ? "—" : clock(stats.fast)}
               </p>
+              <button className="reviewsLink" onClick={() => open("reviews")}>
+                면접 후기와 내 탈락 기록 보기
+              </button>
               {endings.map(([s, desc], i) => (
                 <div
                   key={i}
                   className={"entry " + (stats.ids.includes(i) ? "found" : "")}
                 >
                   <small>{two(i + 1)}</small>
-                  <em>{i < 7 ? "특별" : "탈락"}</em>
-                  {stats.ids.includes(i) ? (i < 7 ? s : desc) : "???"}
+                  <em>{isWin(i) ? "특별" : "탈락"}</em>
+                  {stats.ids.includes(i) ? (isWin(i) ? s : desc) : "???"}
                 </div>
               ))}
               {old && (
@@ -785,26 +896,39 @@ function Game() {
           ) : (
             <>
               <h2>면접실에서 살아남기</h2>
-              <p>
-                의심이 5칸 차면 탈락합니다. 실수를 인정하거나 끝까지 밀어붙여
-                보세요. 면접관이 앞서 한 말을 다시 물을 수 있습니다.
-              </p>
-              <h3>
-                {person} · {rules[r.company][0]}
-              </h3>
-              <p>{rules[r.company][1]}</p>
-              <p>
-                질문 중에 답하면 의심이 오릅니다. 제한 시간 안에 답하지 않으면
-                탈락합니다. 전화는 F로 무음, 졸업증명서는 D로 대조하세요. 서류를
-                읽는 순간에 E로 경력을 한 번 정정할 수 있습니다. Q는 면접관별
-                대응입니다.
-              </p>
-              <p>{mood[r.mood]}</p>
-              <p>
-                행동은 각각 한 번씩, 답변 전에 사용합니다. 침묵하면 비밀이 새어
-                나올 수 있고, 물을 마시면 엑셀 시험 시간이 5초 늘어납니다. 너무
-                긴장한 상태에서는 사레에 주의하세요.
-              </p>
+              {cat ? (
+                <>
+                  <p>{rules[CAT][1]}</p>
+                  <p>
+                    첫 번째로 건넨 물건을 두 번째 행동에 씁니다. 마지막엔 나비
+                    이사가 하는 인사를 잘 보세요.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    의심이 5칸 차면 탈락합니다. 실수를 인정하거나 끝까지
+                    밀어붙여 보세요. 면접관이 앞서 한 말을 다시 물을 수
+                    있습니다.
+                  </p>
+                  <h3>
+                    {person} · {rules[r.company][0]}
+                  </h3>
+                  <p>{rules[r.company][1]}</p>
+                  <p>
+                    질문 중에 답하면 의심이 오릅니다. 제한 시간 안에 답하지
+                    않으면 탈락합니다. 전화는 F로 무음, 졸업증명서는 D로
+                    대조하세요. 서류를 읽는 순간에 E로 경력을 한 번 정정할 수
+                    있습니다. Q는 면접관별 대응입니다.
+                  </p>
+                  <p>{mood[r.mood]}</p>
+                  <p>
+                    행동은 각각 한 번씩, 답변 전에 사용합니다. 침묵하면 비밀이
+                    새어 나올 수 있고, 물을 마시면 엑셀 시험 시간이 5초
+                    늘어납니다. 너무 긴장한 상태에서는 사레에 주의하세요.
+                  </p>
+                </>
+              )}
               <p>
                 숫자 1~3으로 답변 선택 · Enter로 계속하기
                 <br />

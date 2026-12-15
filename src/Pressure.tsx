@@ -1,5 +1,5 @@
 import { PhoneCall, PenLine, Timer, FileCheck2 } from "lucide-react";
-import type { Run } from "./game";
+import { CAT, YAWN, HIRED, type Run } from "./game";
 import { conditions, limit, rules, type Live, type Control } from "./live";
 
 export function Pressure({
@@ -32,6 +32,8 @@ export function Pressure({
         return "금지어 “" + c.ban + "”";
       case 6:
         return c.eye ? "눈 맞추기" : s.fixed ? "시선 고정" : "시선 대기";
+      case CAT:
+        return ["앞발 내밀기", "꼬리 탁탁", "눈 맞춤"][r.step];
       default:
         return c.expression
           ? c.smile
@@ -128,6 +130,7 @@ export const cutNames = [
   "자리 교체",
 ];
 export function cutFor(id: number) {
+  if (id === YAWN || id === HIRED) return -1;
   if (id === 3) return 3;
   if (id === 2) return 4;
   if (id === 4 || [11, 12, 19, 28, 29, 37, 41].includes(id)) return 2;

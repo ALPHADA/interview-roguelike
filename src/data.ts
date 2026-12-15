@@ -7,6 +7,7 @@ export const people = [
   "오지연 실장",
   "윤정숙 대표",
   "최유진 과장",
+  "나비 이사",
 ];
 export const companies = [
   "대한상사",
@@ -17,6 +18,7 @@ export const companies = [
   "대성기획",
   "무한건설",
   "평생식품",
+  "골골물산",
 ];
 export const reasons = [
   "면접관의 약점을 파악함",

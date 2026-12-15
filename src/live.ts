@@ -1,4 +1,4 @@
-import { play, promptFor, type Run } from "./game";
+import { CAT, YAWN, play, promptFor, type Run } from "./game";
 export const rules = [
   [
     "예절 집착",
@@ -23,6 +23,10 @@ export const rules = [
   ],
   ["관상 면접", "시선이 흔들리면 눈을 맞추세요. 서류를 볼 때는 기다리세요."],
   ["표정 심사", "표정 요청이 뜨면 대답 전에 미소 또는 정색을 선택하세요."],
+  [
+    "무언 면접",
+    "나비 이사는 말이 없습니다. 시선을 따라가며 세 번의 행동으로 마음을 얻으세요.",
+  ],
 ] as const;
 export const isSheet = (r: Run) => r.step === 6 && !r.jp;
 export const limit = (r: Run) =>
@@ -78,11 +82,14 @@ export function conditions(r: Run, s: Live) {
   const left = limit(r) - t;
   const salary = 4200 + 600 * s.negotiations - 200 * Math.floor(s.total / 4);
   const energy = 62 + (s.awake ? 15 : 0) - s.total;
-  const speaking = !isSheet(r) && t < 1.15;
+  const speaking = r.company !== CAT && !isSheet(r) && t < 1.15;
   const ringing = (r.step === 4 || (r.step === 5 && r.english)) && !s.muted;
   const inspect = r.step === 5 && r.english && !s.checked;
   const canEdit =
-    !r.corrected && !r.used.includes(1) && [0, 1, 2, 5].includes(r.step);
+    r.company !== CAT &&
+    !r.corrected &&
+    !r.used.includes(1) &&
+    [0, 1, 2, 5].includes(r.step);
   const reading = canEdit && t >= 1.6 && t < 5.1;
   const posture =
     (r.company === 0 || r.company === 4) &&
@@ -134,6 +141,8 @@ export function expired(r: Run, s: Live): Result | undefined {
       "전화 주신 분이 더 적극적이시네요. 바꿔 주세요.",
       "벨소리를 방치했다.",
     );
+  if (c.left <= 0 && r.company === CAT)
+    return stop(r, YAWN, "하아아암……", "가만히 기다렸다.");
   if (c.left <= 0)
     return isSheet(r)
       ? play(r, 2)
@@ -199,6 +208,7 @@ export function decide(r: Run, s: Live, index: number, action = false): Result {
   const timeout = expired(r, s);
   if (timeout) return timeout;
   const c = conditions(r, s);
+  if (r.company === CAT) return play(r, index, action);
   if (action) return play(r, index, true);
   const answer = promptFor(r).choices[index].text;
   if (c.speaking && r.company === 0)
